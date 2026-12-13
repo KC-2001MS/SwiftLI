@@ -332,6 +332,8 @@ struct DetailView: View {
     /// Per-page state: survives re-renders, resets when another item opens.
     @State private var visits = 0
 
+    init(id: Item.ID) { self.id = id }
+
     var body: some View {
         if let item = model.item(id) {
             VStack(alignment: .leading, spacing: 1) {
