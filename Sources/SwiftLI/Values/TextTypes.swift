@@ -55,6 +55,16 @@ public extension Text {
         /// A running clock of the interval to now (`1:02:45`).
         public static let timer = DateStyle(kind: .timer)
 
+        /// The largest whole unit of `seconds` spelled out (`3 hours`).
+        private static func describe(_ seconds: TimeInterval) -> String {
+            let units: [(String, Double)] = [("day", 86400), ("hour", 3600), ("minute", 60), ("second", 1)]
+            for (name, size) in units where seconds >= size {
+                let count = Int(seconds / size)
+                return "\(count) \(name)\(count == 1 ? "" : "s")"
+            }
+            return "0 seconds"
+        }
+
         /// The text for `date` right now.
         func format(_ date: Date) -> String {
             switch kind {
@@ -63,23 +73,27 @@ public extension Text {
             case .date:
                 return date.formatted(date: .abbreviated, time: .omitted)
             case .relative:
+                #if canImport(Darwin)
                 let formatter = RelativeDateTimeFormatter()
                 formatter.unitsStyle = .full
                 return formatter.localizedString(for: date, relativeTo: Date())
+                #else
+                let interval = date.timeIntervalSinceNow
+                let magnitude = Self.describe(abs(interval))
+                return interval < 0 ? "\(magnitude) ago" : "in \(magnitude)"
+                #endif
             case .offset:
                 let interval = date.timeIntervalSinceNow
-                let formatter = DateComponentsFormatter()
-                formatter.allowedUnits = [.day, .hour, .minute, .second]
-                formatter.maximumUnitCount = 1
-                formatter.unitsStyle = .full
-                let magnitude = formatter.string(from: abs(interval)) ?? "0 seconds"
+                let magnitude = Self.describe(abs(interval))
                 return (interval < 0 ? "-" : "+") + magnitude
             case .timer:
-                let formatter = DateComponentsFormatter()
-                formatter.allowedUnits = [.hour, .minute, .second]
-                formatter.zeroFormattingBehavior = .dropLeading
-                formatter.unitsStyle = .positional
-                return formatter.string(from: abs(date.timeIntervalSinceNow)) ?? "0:00"
+                let total = Int(abs(date.timeIntervalSinceNow))
+                let hours = total / 3600, minutes = total % 3600 / 60, seconds = total % 60
+                let ss = seconds < 10 ? "0\(seconds)" : "\(seconds)"
+                if hours > 0 {
+                    return "\(hours):\(minutes < 10 ? "0" : "")\(minutes):\(ss)"
+                }
+                return "\(minutes):\(ss)"
             }
         }
 
