@@ -1,6 +1,3 @@
-# This workflow will build a Swift project
-# For more information see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-swift
-
 name: Swift
 
 on:
@@ -10,44 +7,16 @@ on:
     branches: [main]
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
 jobs:
-  build-macos:
-    name: Build and Test (macOS)
-    runs-on: macos-15
-
-    steps:
-    - uses: actions/checkout@v4
-    - uses: maxim-lobanov/setup-xcode@v1
-      with:
-        xcode-version: latest-stable
-    - name: Build
-      run: swift build -v
-    - name: Run tests
-      run: swift test -v
-
-  build-linux:
-    name: Build and Test (Linux)
-    runs-on: ubuntu-latest
-
-    steps:
-    - uses: actions/checkout@v4
-    - uses: swift-actions/setup-swift@v2
-    - name: Build
-      run: swift build -v
-    - name: Run tests
-      run: swift test -v
-
-  build-windows:
-    name: Build and Test (Windows)
-    runs-on: windows-latest
-
-    steps:
-    - uses: actions/checkout@v4
-    - uses: compnerd/gha-setup-swift@main
-      with:
-        swift-version: "swift-6.3.3-release"
-        swift-build: "6.3.3-RELEASE"
-    - name: Build
-      run: swift build -v
-    - name: Run tests
-      run: swift test -v
+  build:
+    uses: KC-2001MS/.github/.github/workflows/swift-package-build.yml@main
+    with:
+      linux: true
+      windows: true
