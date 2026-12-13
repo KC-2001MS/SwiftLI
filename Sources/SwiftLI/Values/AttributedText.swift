@@ -106,11 +106,14 @@ extension TextRun {
         style.isUnderlined = run.underline ?? false
         style.isItalic = run.italic ?? false
         style.isStrikethrough = run.strikethrough ?? false
+        #if canImport(Darwin)
+        // swift-corelibs-foundation on Linux doesn't expose this attribute.
         if let intent = run.inlinePresentationIntent {
             if intent.contains(.stronglyEmphasized) { style.weight = style.weight ?? .bold }
             if intent.contains(.emphasized) { style.isItalic = true }
             if intent.contains(.strikethrough) { style.isStrikethrough = true }
         }
+        #endif
         if let link = run.link { style.link = link.absoluteString }
         self.init(style: style, text: String(string[run.range].characters))
     }
